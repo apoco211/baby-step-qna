@@ -19,6 +19,27 @@
 :where(code, pre, kbd, samp) {
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
+</style><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -76,13 +97,48 @@ input:focus,textarea:focus{border-color:#FF6B35}
 .del{color:#C00;border:0;background:none;font-weight:800;cursor:pointer;padding:6px}
 .footer{margin-top:18px;display:flex;gap:10px;min-width:0;width:100%}
 .footer>*{flex:1 1 0;min-width:0}
+.topRow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.themeToggle{border:2px solid #E8D9C8;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.themeToggle:active{transform:scale(.97)}
+body,header,.card,.stageBtn,.tab,.qItem,.qHead,input,textarea,.ageBox,.stageInfo,.pill,.qBody .tip{transition:background .25s,color .25s,border-color .25s}
+body.dark{background:#17171A;color:#F2EEE9;color-scheme:dark}
+body.dark header{background:#26262B;border-color:#3A3733}
+body.dark header p{color:#B0AAA3}
+body.dark .card{background:#26262B;border-color:#3A3733}
+body.dark .card .sub{color:#B0AAA3}
+body.dark label{color:#F2EEE9}
+body.dark input[type=date],body.dark input[type=text],body.dark input[type=search],body.dark textarea{background:#1F1F23;border-color:#3A3733;color:#F2EEE9}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#8A8580}
+body.dark input:focus,body.dark textarea:focus{border-color:#FF6B35}
+body.dark .btn-white{background:#2E2E33;color:#F2EEE9;border-color:#3A3733}
+body.dark .btn-dark{background:#F2EEE9;color:#17171A}
+body.dark .ageBox{background:#2E2620;color:#F2EEE9}
+body.dark .stageBtn{background:#2E2E33;border-color:#3A3733;color:#F2EEE9}
+body.dark .stageBtn small{color:#B0AAA3}
+body.dark .stageBtn.active{background:#FF6B35;border-color:#FF6B35;color:#fff}
+body.dark .stageBtn.active small{color:#FFE0C7}
+body.dark .stageInfo{background:#2E2620}
+body.dark .pill{background:#3A332E;border-color:#4A423A;color:#F2EEE9}
+body.dark .tab{background:#2E2E33;border-color:#3A3733;color:#F2EEE9}
+body.dark .tab.active{background:#FF6B35;border-color:#FF6B35;color:#fff}
+body.dark .qItem{background:#26262B;border-color:#3A3733}
+body.dark .qHead{background:#26262B;color:#F2EEE9}
+body.dark .qBody{color:#D8D2CB}
+body.dark .qBody .tip{background:#2E2620;color:#D8D2CB}
+body.dark .tag{background:#3A2A1E;color:#FFB18A}
+body.dark .empty{color:#B0AAA3}
+body.dark .note{color:#8A8580}
+body.dark .mini{color:#B0AAA3}
+body.dark .themeToggle{background:#2E2E33;border-color:#3A3733;color:#F2EEE9}
+body.dark .del{color:#FF8A7A}
 @media(max-width:480px){header h1{font-size:25px}.stageGrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
-<body>
+<body class="">
+<script>(function(){try{var t=localStorage.getItem('baby-step-qna-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.body.classList.add('dark');}catch(e){}})();</script>
 <div class="wrap">
 <header>
-<span class="badge">baby-step-qna · v1.1</span>
+<div class="topRow"><span class="badge">baby-step-qna · v1.2</span><button class="themeToggle" id="themeToggle" aria-pressed="false" aria-label="주야간 모드 바꾸기">🌙 야간</button></div>
 <h1>아기 발달<br>단계별 Q&amp;A</h1>
 <p id="babyGreeting">단계를 고르면, 그 시기에 많이 묻는 질문과 답을 바로 보여줘요.</p>
 </header>
@@ -197,6 +253,10 @@ let filter = 'all';
 let bookmarks = JSON.parse(localStorage.getItem('baby-step-qna-bookmarks')||'[]');
 let customs = JSON.parse(localStorage.getItem('baby-step-qna-customs')||'[]');
 let searchText = '';
+const THEME_KEY='baby-step-qna-theme';
+function applyTheme(t){ document.body.classList.toggle('dark',t==='dark'); const b=document.getElementById('themeToggle'); if(b){ b.textContent=t==='dark'?'☀️ 주간':'🌙 야간'; b.setAttribute('aria-pressed',t==='dark'?'true':'false'); } }
+function initTheme(){ const s=localStorage.getItem(THEME_KEY); if(s){ applyTheme(s); return; } const dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches; applyTheme(dark?'dark':'light'); }
+initTheme();
 function save(){ localStorage.setItem('baby-step-qna-stage',stageId); localStorage.setItem('baby-step-qna-bookmarks',JSON.stringify(bookmarks)); localStorage.setItem('baby-step-qna-customs',JSON.stringify(customs)); }
 function calcMonths(birthStr){ if(!birthStr) return null; const b=new Date(birthStr); const now=new Date(); let m=(now.getFullYear()-b.getFullYear())*12+(now.getMonth()-b.getMonth()); if(now.getDate()<b.getDate()) m--; return Math.max(0,m); }
 function stageForMonths(m){ if(m<=3) return '0-3'; if(m<=6) return '4-6'; if(m<=9) return '7-9'; if(m<=12) return '10-12'; if(m<=18) return '13-18'; if(m<=24) return '19-24'; if(m<=36) return '25-36'; return '37-72'; }
@@ -240,8 +300,7 @@ document.querySelectorAll('.tab').forEach(t=>{ t.onclick=()=>{ document.querySel
 document.getElementById('addMy').onclick=()=>{ const q=document.getElementById('myQ').value.trim(); const a=document.getElementById('myA').value.trim(); if(!q){ alert('질문을 먼저 적어줘요.'); return; } customs.push({id:'c-'+Date.now(),stage:stageId,q,a:a||'메모 없음'}); save(); document.getElementById('myQ').value=''; document.getElementById('myA').value=''; filter='mine'; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.filter==='mine')); renderList(); alert('내 질문에 저장했어요.'); };
 document.getElementById('exportBtn').onclick=()=>{ if(customs.length===0){ alert('저장된 내 질문이 없어요.'); return; } const txt=customs.map(c=>'['+STAGES.find(s=>s.id===c.stage).label+'] '+c.q+'\n'+c.a).join('\n\n'); navigator.clipboard.writeText(txt).then(()=>alert('내 질문을 복사했어요.')); };
 document.getElementById('resetBtn').onclick=()=>{ if(!confirm('저장된 이름·생년월일·즐겨찾기·내 질문을 모두 지울까요?')) return; localStorage.removeItem('baby-step-qna-name'); localStorage.removeItem('baby-step-qna-birth'); localStorage.removeItem('baby-step-qna-bookmarks'); localStorage.removeItem('baby-step-qna-customs'); localStorage.removeItem('baby-step-qna-stage'); bookmarks=[]; customs=[]; stageId='0-3'; document.getElementById('birth').value=''; document.getElementById('babyName').value=''; renderAll(); updateAgeBox(); updateGreeting(); };
+document.getElementById('themeToggle').onclick=()=>{ const isDark=document.body.classList.contains('dark'); const next=isDark?'light':'dark'; localStorage.setItem(THEME_KEY,next); applyTheme(next); };
 updateAgeBox(); updateGreeting(); renderAll();
 </script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
-
-</body></html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
